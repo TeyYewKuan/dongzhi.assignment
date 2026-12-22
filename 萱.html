@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>冬至 · 给萱</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 25%, #5c2b2f 0%, #2b181d 55%, #170e12 100%);
+      font-family: 'Noto Serif SC', 'Songti SC', -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .pop-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      overflow: hidden;
+    }
+
+    .win {
+      position: absolute;
+      width: 175px;
+      border-radius: 3px;
+      overflow: hidden;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      opacity: 0;
+      transform: scale(0.88);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .win.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .win-bar {
+      height: 18px;
+      background: #f3f3f3;
+      color: #333;
+      font-size: 9.5px;
+      padding: 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .win-btns {
+      display: flex;
+      gap: 5px;
+      font-size: 9px;
+      color: #666;
+      line-height: 1;
+    }
+
+    .win-body {
+      min-height: 68px;
+      padding: 10px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.45;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .card {
+      width: 100%;
+      max-width: 375px;
+      background: rgba(255, 249, 245, 0.96);
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1.5px solid rgba(248, 200, 165, 0.45);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+      text-align: center;
+      position: relative;
+      z-index: 40;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #a8564e 0%, #8c413d 100%);
+      color: #fff;
+      padding: 18px;
+    }
+
+    .header h1 { font-size: 20px; letter-spacing: 2px; font-weight: 600; }
+    .header .sub { font-size: 11.5px; opacity: 0.88; margin-top: 4px; letter-spacing: 1px; }
+
+    .body { padding: 26px 22px 24px; }
+    .icon { font-size: 52px; margin-bottom: 12px; }
+    h2 { font-size: 20px; color: #3a2626; margin-bottom: 12px; }
+    .text {
+      font-size: 14.5px;
+      line-height: 1.9;
+      color: #543e3e;
+      margin-bottom: 20px;
+      white-space: pre-line;
+    }
+
+    .btn {
+      width: 100%;
+      background: linear-gradient(135deg, #a8564e 0%, #8c413d 100%);
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: 99px;
+      font-size: 14.5px;
+      letter-spacing: 1px;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 8px 18px rgba(140, 65, 61, 0.3);
+    }
+
+    .btn-ghost {
+      margin-top: 10px;
+      background: transparent;
+      color: #8c413d;
+      border: 1px solid rgba(140, 65, 61, 0.35);
+      box-shadow: none;
+      padding: 10px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="pop-layer" id="popLayer"></div>
+
+  <div class="card">
+    <div class="header">
+      <h1>冬至 · 给萱</h1>
+      <div class="sub">2026 · 12 · 22</div>
+    </div>
+
+    <div class="body" id="step1">
+      <div class="icon">🌙</div>
+      <h2>萱，冬至快乐</h2>
+      <div class="text">昼短夜长的一天，
+点开看看今晚给你的祝福。</div>
+      <button class="btn" onclick="startPopups()">打开冬至祝福 →</button>
+    </div>
+
+    <div class="body" id="step2" style="display:none;">
+      <div class="icon">🥣</div>
+      <h2>愿你岁岁常暖</h2>
+      <div class="text">记得吃碗热汤圆，
+今晚早点休息，晚安。</div>
+      <button class="btn" id="warmBtn" onclick="keepWarm()">收下这份温暖 🤍</button>
+      <button class="btn btn-ghost" onclick="replayPopups()">再弹一次</button>
+    </div>
+  </div>
+
+  <script>
+    const palette = [
+      '#9c27b0', '#29b6f6', '#00acc1', '#ef5350', '#fdd835',
+      '#66bb6a', '#f48fb1', '#42a5f5', '#26c6da', '#43a047',
+      '#ec407a', '#ab47bc', '#ff7043', '#26a69a', '#5c6bc0'
+    ];
+
+    const messages = [
+      '冬至快乐 (｡･ω･｡)',
+      '一个人也要好好吃饭',
+      '记得吃热汤圆 🥣',
+      '万事顺遂',
+      '每天都要开心快乐',
+      '别总碰冰的啦',
+      '今天辛苦了',
+      '今晚早点睡',
+      '岁岁常欢愉',
+      '平安喜乐',
+      '有空记得喝口热的',
+      '愿你温柔又坚定',
+      '放工好好休息',
+      '年年皆胜意',
+      '晚安，好梦 🌙',
+      '冬至安康',
+      '照顾好自己',
+      '一切都会顺起来的',
+      '喜欢你的笑容',
+      '记得保暖'
+    ];
+
+    let timers = [];
+
+    function clearTimers() {
+      timers.forEach(t => clearTimeout(t));
+      timers = [];
+    }
+
+    function startPopups() {
+      clearTimers();
+      const layer = document.getElementById('popLayer');
+      layer.innerHTML = '';
+
+      const total = 26;
+      for (let i = 0; i < total; i++) {
+        const t = setTimeout(() => {
+          const win = document.createElement('div');
+          win.className = 'win';
+
+          const color = palette[i % palette.length];
+          const text = messages[i % messages.length];
+          const x = Math.random() * (window.innerWidth - 180);
+          const y = Math.random() * (window.innerHeight - 105);
+
+          win.style.left = Math.max(4, x) + 'px';
+          win.style.top = Math.max(4, y) + 'px';
+          win.style.zIndex = 20 + i;
+
+          win.innerHTML = `
+            <div class="win-bar">
+              <span>冬至祝福</span>
+              <span class="win-btns"><span>—</span><span>□</span><span>×</span></span>
+            </div>
+            <div class="win-body" style="background:${color};">${text}</div>
+          `;
+
+          layer.appendChild(win);
+          requestAnimationFrame(() => win.classList.add('show'));
+        }, i * 110);
+        timers.push(t);
+      }
+
+      const endTimer = setTimeout(() => {
+        document.getElementById('step1').style.display = 'none';
+        document.getElementById('step2').style.display = 'block';
+      }, total * 110 + 950);
+      timers.push(endTimer);
+    }
+
+    function replayPopups() {
+      document.getElementById('step2').style.display = 'none';
+      document.getElementById('step1').style.display = 'block';
+      startPopups();
+    }
+
+    function keepWarm() {
+      const btn = document.getElementById('warmBtn');
+      btn.textContent = '冬至快乐，晚安 🤍';
+      btn.disabled = true;
+      btn.style.opacity = '0.88';
+    }
+  </script>
+</body>
+</html>
